@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo Caller</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span>BINGO</div>
+    <div class="topstats">
+      <div class="stat"><span class="stat-label">Game</span><span class="stat-value" id="gameNum">1</span></div>
+      <div class="stat"><span class="stat-label">Elapsed</span><span class="stat-value" id="elapsed">00:00</span></div>
+      <div class="stat"><span class="stat-label">Called</span><span class="stat-value"><span id="calledCount">0</span> / 75</span></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="board" id="board" aria-label="Bingo board"></section>
+
+    <aside class="side">
+      <section class="panel current" aria-live="polite">
+        <h2>Current call</h2>
+        <div class="current-call" id="currentCall" data-letter="">
+          <span class="cc-letter" id="ccLetter">&ndash;</span><span class="cc-num" id="ccNum"></span>
+        </div>
+        <div class="nickname" id="nickname">&nbsp;</div>
+      </section>
+
+      <section class="panel recent">
+        <h2>Recent calls</h2>
+        <ol class="recent-list" id="recentList"></ol>
+      </section>
+
+      <section class="panel pattern">
+        <h2>Playing for</h2>
+        <div class="pattern-body">
+          <div class="mini" id="miniGrid" aria-hidden="true"></div>
+          <div class="pattern-info">
+            <div class="pattern-name" id="patternName">Any Line</div>
+            <label class="sr-only" for="patternSelect">Winning pattern</label>
+            <select id="patternSelect"></select>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="controls">
+    <button id="btnCall" class="btn primary" type="button">Call Next</button>
+    <button id="btnUndo" class="btn" type="button">Undo Last</button>
+    <button id="btnNew" class="btn danger" type="button">New Game</button>
+    <span class="sep"></span>
+    <button id="btnAuto" class="btn toggle" type="button" aria-pressed="false"><span class="progress" id="autoProgress"></span><span class="lbl">Auto-call: <b id="autoState">Off</b></span></button>
+    <label class="sr-only" for="autoSecs">Auto-call interval</label>
+    <select id="autoSecs" class="btn-select"></select>
+    <button id="btnVoice" class="btn toggle" type="button" aria-pressed="false">Voice: <b id="voiceState">Off</b></button>
+    <button id="btnNick" class="btn toggle" type="button" aria-pressed="false">Nicknames: <b id="nickState">On</b></button>
+    <span class="sep"></span>
+    <button id="btnFull" class="btn" type="button">Fullscreen</button>
+    <button id="btnHelp" class="btn icon" type="button" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+    <button id="btnQuit" class="btn icon quit" type="button" hidden>Quit</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" hidden>
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo" class="toast-btn">Undo</button>
+</div>
+
+<div class="overlay" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-card">
+    <h2 id="helpTitle">Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>Call next number</dd>
+      <dt><kbd>Backspace</kbd> <kbd>Ctrl</kbd>+<kbd>Z</kbd></dt><dd>Undo last call</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd></dt><dd>New game</dd>
+      <dt><kbd>F11</kbd> <kbd>F</kbd></dt><dd>Toggle fullscreen</dd>
+      <dt><kbd>V</kbd></dt><dd>Voice announcer on/off</dd>
+      <dt><kbd>A</kbd></dt><dd>Auto-call on/off</dd>
+      <dt><kbd>?</kbd> <kbd>H</kbd></dt><dd>Show / hide this help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close this help</dd>
+    </dl>
+    <p class="help-note">Click any number on the board to call or un-call it.</p>
+    <button type="button" class="btn primary" id="helpClose">Close</button>
+  </div>
+</div>
+</body>
+</html>
