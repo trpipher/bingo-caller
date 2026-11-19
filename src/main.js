@@ -53,9 +53,6 @@ if (!app.requestSingleInstanceLock()) {
       if (key === 'F11') {
         event.preventDefault();
         if (!input.isAutoRepeat) toggleFullscreen();
-      } else if (key === 'Escape') {
-        if (mainWindow && mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
-        // not prevented: the page may also use Escape (e.g. closing dialogs)
       } else if (ctrl && input.shift && key.toLowerCase() === 'i') {
         if (!app.isPackaged) {
           event.preventDefault();
@@ -77,6 +74,11 @@ if (!app.requestSingleInstanceLock()) {
   }
 
   ipcMain.handle('toggle-fullscreen', () => toggleFullscreen());
+  ipcMain.handle('exit-fullscreen', () => {
+    if (mainWindow && mainWindow.isFullScreen()) mainWindow.setFullScreen(false);
+    return mainWindow ? mainWindow.isFullScreen() : false;
+  });
+  ipcMain.handle('is-fullscreen', () => (mainWindow ? mainWindow.isFullScreen() : false));
   ipcMain.handle('quit', () => { app.quit(); });
 
   app.whenReady().then(() => {

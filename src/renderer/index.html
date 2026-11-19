@@ -47,6 +47,14 @@
             <select id="patternSelect"></select>
           </div>
         </div>
+        <div class="pattern-actions">
+          <button type="button" class="btn-sm" id="btnPatNew" title="Create a custom pattern">New</button>
+          <button type="button" class="btn-sm" id="btnPatEdit" title="Edit the selected custom pattern">Edit</button>
+          <button type="button" class="btn-sm" id="btnPatDup" title="Copy the current pattern into the editor">Duplicate</button>
+          <button type="button" class="btn-sm" id="btnPatExport" title="Download your custom patterns">Export</button>
+          <button type="button" class="btn-sm" id="btnPatImport" title="Load patterns from a .json file">Import</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
       </section>
     </aside>
   </main>
@@ -84,10 +92,36 @@
       <dt><kbd>V</kbd></dt><dd>Voice announcer on/off</dd>
       <dt><kbd>A</kbd></dt><dd>Auto-call on/off</dd>
       <dt><kbd>?</kbd> <kbd>H</kbd></dt><dd>Show / hide this help</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Close this help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close dialog, or exit fullscreen</dd>
     </dl>
-    <p class="help-note">Click any number on the board to call or un-call it.</p>
+    <p class="help-note">Click any number on the board to call or un-call it. Shortcuts are paused while the pattern editor is open.</p>
     <button type="button" class="btn primary" id="helpClose">Close</button>
+  </div>
+</div>
+
+<div class="overlay" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="editor-card">
+    <h2 id="edTitle">New pattern</h2>
+    <div class="ed-body">
+      <div class="ed-side">
+        <label class="ed-label" for="edName">Pattern name</label>
+        <input type="text" id="edName" maxlength="30" autocomplete="off" spellcheck="false" placeholder="e.g. Lucky Seven">
+        <div class="ed-quick">
+          <button type="button" class="btn-sm" id="edClear">Clear</button>
+          <button type="button" class="btn-sm" id="edFill">Fill all</button>
+        </div>
+        <div class="ed-count" id="edCount" aria-hidden="true">0 of 24 squares</div>
+        <p class="ed-hint">Click squares to mark the ones players must cover. The centre is always free.</p>
+      </div>
+      <div class="ed-grid" id="edGrid" role="group" aria-label="Pattern squares"></div>
+    </div>
+    <p class="ed-msg" id="edMsg" role="status" aria-live="polite"></p>
+    <div class="ed-actions">
+      <button type="button" class="btn-sm danger" id="edDelete" hidden>Delete</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn-sm" id="edCancel">Cancel</button>
+      <button type="button" class="btn-sm primary" id="edSave">Save</button>
+    </div>
   </div>
 </div>
 </body>
