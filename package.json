@@ -1,0 +1,66 @@
+{
+  "name": "bingo-caller",
+  "version": "1.0.0",
+  "description": "Full-screen Bingo Caller for events and game nights",
+  "main": "src/main.js",
+  "author": "Bingo Caller",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:portable": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2"
+  },
+  "build": {
+    "appId": "com.bingocaller.app",
+    "productName": "Bingo Caller",
+    "copyright": "Bingo Caller",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "BingoCaller-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BingoCaller-Portable-${version}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Game",
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "BingoCaller-${version}.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "BingoCaller-${version}.${ext}"
+    }
+  }
+}
