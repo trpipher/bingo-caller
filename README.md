@@ -26,10 +26,29 @@ Build installers locally with `npm run dist:win` (Windows) or `npm run dist`. Ou
 | Backspace / Ctrl+Z | Undo |
 | Ctrl+Shift+N | New game |
 | F11 | Toggle fullscreen |
-| Esc | Exit fullscreen |
+| Esc | Close the open dialog (help / pattern editor); with nothing open, exit fullscreen |
 | V | Voice on/off |
 | A | Auto-call |
 | H | Help |
 | Ctrl+Q | Quit |
 
-(Alt+F4 also quits.)
+(Alt+F4 also quits.) All shortcuts except Esc are paused while the pattern editor is open, so you can type a name freely.
+
+## Winning patterns
+
+The **Playing for** panel shows the current pattern and lets you pick another. Built-in patterns: Any Line, Four Corners, X, Postage Stamp, Picture Frame, Blackout / Coverall, Letter T, Letter L, Diamond, Plus / Cross, Kite, Letter H, Letter E and Small Box.
+
+**Custom patterns**
+
+- **New** (or choose "New custom pattern..." at the bottom of the pattern list) opens the editor: type a name (max 30 characters, unique), click squares on the 5x5 grid (the centre is always FREE), then **Save**. Use **Clear** / **Fill all** for quick starts.
+- **Edit** changes the selected custom pattern (rename, redraw, or **Delete** - click twice to confirm). **Duplicate** copies the current pattern, built-in or custom, into the editor as "<name> copy".
+- Custom patterns are saved on this computer (localStorage key `bingo-caller-patterns-v1`) and appear under "My patterns". Deleting the selected pattern falls back to Any Line.
+- **Export** downloads `my-bingo-patterns.json`; **Import** loads such a file. The format is an array of `{ "name": "...", "rows": ["10001", "01010", "00100", "01010", "10001"] }` (5 strings of 5 characters, `1` = square to cover). Invalid entries are skipped, and a name that already exists gets " (2)", " (3)"... appended.
+
+**Adding a built-in pattern (developers):** add an entry to the `PATTERNS` object near the top of `src/renderer/app.js`:
+
+```js
+diamond: { name: 'Diamond', cells: mask(['00100', '01010', '10001', '01010', '00100']) },
+```
+
+Rows are top to bottom, columns B I N G O; index 12 (the centre) is the free space.
