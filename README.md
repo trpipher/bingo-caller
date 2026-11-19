@@ -65,3 +65,9 @@ diamond: { name: 'Diamond', cells: mask(['00100', '01010', '10001', '01010', '00
 ```
 
 Rows are top to bottom, columns B I N G O; index 12 (the centre) is the free space.
+
+## Web demo (GitHub Pages)
+
+The UI runs entirely in the browser, so `.github/workflows/pages.yml` publishes `src/renderer` to GitHub Pages on every push to `main` (or run it manually from the Actions tab). The hosted page shows a "Web demo · Get the Windows app" badge linking to the latest release; the badge is hidden in the desktop app and when opening the file locally.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Game state and custom patterns are saved in each visitor's own browser.

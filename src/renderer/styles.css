@@ -36,6 +36,9 @@ body {
 .topbar { display: flex; align-items: center; justify-content: space-between; }
 .brand { font-weight: 900; letter-spacing: 0.35em; font-size: clamp(16px, 2.4vh, 30px); color: var(--accent); display: flex; align-items: center; gap: 0.7em; }
 .brand-dot { width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.demo-badge { font-size: clamp(11px, 1.5vh, 18px); font-weight: 700; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); border-radius: 999px; padding: 0.3em 1em; opacity: 0.85; white-space: nowrap; }
+.demo-badge:hover, .demo-badge:focus-visible { opacity: 1; background: rgba(255,255,255,0.06); }
+.demo-badge[hidden] { display: none; }
 .topstats { display: flex; gap: clamp(14px, 2.4vw, 48px); }
 .stat { display: flex; align-items: baseline; gap: 0.6em; }
 .stat-label { color: var(--muted); text-transform: uppercase; letter-spacing: 0.14em; font-size: clamp(11px, 1.6vh, 18px); font-weight: 600; }

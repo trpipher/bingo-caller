@@ -195,7 +195,7 @@ const el = {};
  'miniGrid', 'patternName', 'patternSelect', 'btnCall', 'btnUndo', 'btnNew', 'btnAuto', 'autoState', 'autoProgress',
  'autoSecs', 'btnVoice', 'voiceSel', 'voiceState', 'btnNick', 'nickState', 'btnFull', 'btnHelp', 'btnQuit', 'toast', 'toastMsg',
  'toastUndo', 'help', 'helpClose', 'btnPatNew', 'btnPatEdit', 'btnPatDup', 'btnPatExport', 'btnPatImport',
- 'importFile', 'editor', 'edTitle', 'edName', 'edGrid', 'edClear', 'edFill', 'edMsg', 'edDelete', 'edCancel', 'edSave', 'edCount'].forEach(id => { el[id] = $(id); });
+ 'importFile', 'demoBadge', 'editor', 'edTitle', 'edName', 'edGrid', 'edClear', 'edFill', 'edMsg', 'edDelete', 'edCancel', 'edSave', 'edCount'].forEach(id => { el[id] = $(id); });
 const cells = {};
 const speechOK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 
@@ -640,6 +640,8 @@ function init() {
     const o = document.createElement('option'); o.value = v.id; o.textContent = v.label; el.voiceSel.appendChild(o);
   });
   if (!speechOK && state.voiceId === 'computer') state.voiceId = 'linda';
+  // Hosted web demo (e.g. GitHub Pages): point visitors at the desktop app.
+  if (!window.bingoApp && /^https?:$/.test(location.protocol)) el.demoBadge.hidden = false;
   if (window.bingoApp && typeof window.bingoApp.quit === 'function') {
     el.btnQuit.hidden = false; el.btnQuit.addEventListener('click', () => window.bingoApp.quit());
   }
