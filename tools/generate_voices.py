@@ -37,7 +37,7 @@ VOICES = {
 SYN = SynthesisConfig(noise_scale=0.4, noise_w_scale=0.4)
 
 # Spoken text where the displayed nickname would be misread by TTS.
-SPOKEN_OVERRIDES = {49: "P. C."}
+SPOKEN_OVERRIDES = {49: "P, C"}
 
 
 def letter_for(n):
