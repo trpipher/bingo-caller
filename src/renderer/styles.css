@@ -122,14 +122,14 @@ select { font: inherit; color: var(--text); background: var(--bg); border: 1px s
 .btn {
   appearance: none; font: inherit; cursor: pointer; color: var(--text); background: var(--panel);
   border: 1px solid var(--panel-edge); border-radius: calc(var(--radius) * 1.2);
-  padding: 0 clamp(10px, 1.3vw, 28px); font-weight: 700; font-size: clamp(13px, 2.2vh, 26px); white-space: nowrap;
+  padding: 0 clamp(8px, 1vw, 24px); font-weight: 700; font-size: clamp(13px, 2.2vh, 26px); white-space: nowrap;
   position: relative; overflow: hidden; transition: background .15s, border-color .15s, transform .08s, opacity .15s;
 }
 .btn:hover:not(:disabled) { background: #1b2c52; border-color: #3a5190; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:focus-visible, select:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.btn.primary { flex: 0 0 auto; min-width: clamp(160px, 17vw, 380px); background: linear-gradient(180deg, #ffd45e, #f0a81c); color: #2a1a00; border-color: #ffe9a3; font-size: clamp(18px, 4vh, 48px); font-weight: 900; letter-spacing: .02em; box-shadow: 0 0 26px rgba(245,197,66,.35); }
+.btn.primary { flex: 0 0 auto; min-width: clamp(150px, 14vw, 320px); background: linear-gradient(180deg, #ffd45e, #f0a81c); color: #2a1a00; border-color: #ffe9a3; font-size: clamp(18px, 4vh, 48px); font-weight: 900; letter-spacing: .02em; box-shadow: 0 0 26px rgba(245,197,66,.35); }
 .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ffdf80, #f5b52e); }
 .btn.primary:disabled { background: var(--panel); color: var(--muted); box-shadow: none; }
 .btn.danger:hover:not(:disabled) { border-color: var(--danger); background: #3a1a2a; }
@@ -190,3 +190,4 @@ kbd { background: var(--bg); border: 1px solid var(--panel-edge); border-bottom-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#voiceSel { min-width: 0; font-size: clamp(12px, 1.9vh, 22px); }

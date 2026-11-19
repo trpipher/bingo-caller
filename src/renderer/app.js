@@ -138,6 +138,16 @@ function loadPatternsStore() {
 }
 const AUTO_OPTIONS = [5, 10, 15, 20, 30];
 
+/* ================= Voices ================= */
+const VOICES = [
+  { id: 'linda', label: 'Linda (US)' },
+  { id: 'cori', label: 'Cori (UK)' },
+  { id: 'norman', label: 'Norman (US)' },
+  { id: 'computer', label: 'Computer' }
+];
+const VOICE_IDS = VOICES.map(v => v.id);
+const NICK_GAP_MS = 250;
+
 /* ================= State ================= */
 const state = {
   called: [],            // call order, oldest -> newest
@@ -145,6 +155,7 @@ const state = {
   game: 1,
   startedAt: null,       // ms epoch of first call this game
   voice: false,
+  voiceId: 'linda',
   nicknames: true,
   autoSecs: 10,
   auto: false,           // runtime only (not persisted)
@@ -155,7 +166,7 @@ let lastShownCurrent = null;
 
 function persistable() {
   return { called: state.called, pattern: state.pattern, game: state.game, startedAt: state.startedAt,
-           voice: state.voice, nicknames: state.nicknames, autoSecs: state.autoSecs };
+           voice: state.voice, voiceId: state.voiceId, nicknames: state.nicknames, autoSecs: state.autoSecs };
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(persistable())); } catch (e) { /* ignore */ } }
 function load() {
@@ -171,6 +182,7 @@ function load() {
     if (Number.isInteger(d.game) && d.game >= 1) state.game = d.game;
     if (typeof d.startedAt === 'number' && state.called.length) state.startedAt = d.startedAt;
     if (typeof d.voice === 'boolean') state.voice = d.voice;
+    if (VOICE_IDS.includes(d.voiceId)) state.voiceId = d.voiceId;
     if (typeof d.nicknames === 'boolean') state.nicknames = d.nicknames;
     if (AUTO_OPTIONS.includes(d.autoSecs)) state.autoSecs = d.autoSecs;
   } catch (e) { /* ignore corrupt state */ }
@@ -181,7 +193,7 @@ const $ = id => document.getElementById(id);
 const el = {};
 ['board', 'gameNum', 'elapsed', 'calledCount', 'currentCall', 'ccLetter', 'ccNum', 'nickname', 'recentList',
  'miniGrid', 'patternName', 'patternSelect', 'btnCall', 'btnUndo', 'btnNew', 'btnAuto', 'autoState', 'autoProgress',
- 'autoSecs', 'btnVoice', 'voiceState', 'btnNick', 'nickState', 'btnFull', 'btnHelp', 'btnQuit', 'toast', 'toastMsg',
+ 'autoSecs', 'btnVoice', 'voiceSel', 'voiceState', 'btnNick', 'nickState', 'btnFull', 'btnHelp', 'btnQuit', 'toast', 'toastMsg',
  'toastUndo', 'help', 'helpClose', 'btnPatNew', 'btnPatEdit', 'btnPatDup', 'btnPatExport', 'btnPatImport',
  'importFile', 'editor', 'edTitle', 'edName', 'edGrid', 'edClear', 'edFill', 'edMsg', 'edDelete', 'edCancel', 'edSave', 'edCount'].forEach(id => { el[id] = $(id); });
 const cells = {};
@@ -282,6 +294,7 @@ function render() {
   setToggle(el.btnAuto, state.auto); el.autoState.textContent = state.auto ? 'On' : 'Off';
   if (!state.auto) el.autoProgress.style.width = '0';
   el.autoSecs.value = String(state.autoSecs);
+  el.voiceSel.value = state.voiceId;
   setToggle(el.btnVoice, state.voice); el.voiceState.textContent = state.voice ? 'On' : 'Off';
   setToggle(el.btnNick, state.nicknames); el.nickState.textContent = state.nicknames ? 'On' : 'Off';
   updateElapsed();
@@ -293,16 +306,67 @@ function commit() { render(); save(); }
 
 /* ================= Actions ================= */
 const SPOKEN = { B: 'Bee', I: 'Eye', N: 'En', G: 'Gee', O: 'Oh' };
-function speak(n) {
-  if (!speechOK || !state.voice) return;
+const pad2 = n => (n < 10 ? '0' : '') + n;
+let seq = 0;              // bumped on every announce/stop; stale callbacks compare against it
+let player = null;        // single reused HTMLAudioElement
+let nickTimer = null;
+const lastPlayed = [];    // URLs handed to the audio element (for tests / diagnostics)
+
+function speakText(text, cancelFirst) {
+  if (!speechOK) return;
   try {
-    const L = SPOKEN[letterFor(n)];
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(L + '... ' + n + '. ' + L + ', ' + n + '.');
+    if (cancelFirst) speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
     u.rate = 0.85;
     speechSynthesis.speak(u);
   } catch (e) { /* ignore */ }
 }
+function speakCall(n, withNick, cancelFirst) {
+  const L = SPOKEN[letterFor(n)];
+  speakText(L + '... ' + n + '. ' + L + ', ' + n + '.', cancelFirst);
+  if (withNick && NICKNAMES[n]) speakText(NICKNAMES[n], false);
+}
+function stopSpeech() {
+  seq++;
+  clearTimeout(nickTimer); nickTimer = null;
+  if (player) { player.onended = null; player.onerror = null; try { player.pause(); } catch (e) { /* ignore */ } }
+  try { if (speechOK) speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+}
+/** Play one clip; onEnd runs when it finishes, onFail if it cannot load/play. Stale (superseded) runs are ignored. */
+function playClip(url, mySeq, onEnd, onFail) {
+  try {
+    if (!player) player = new Audio();
+    player.onended = () => { if (mySeq === seq) onEnd(); };
+    player.onerror = () => { if (mySeq === seq) onFail(); };
+    player.src = url;
+    lastPlayed.push(url); if (lastPlayed.length > 200) lastPlayed.shift();
+    const p = player.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(err => { if (mySeq === seq && !(err && err.name === 'AbortError')) onFail(); });
+    }
+  } catch (e) { if (mySeq === seq) onFail(); }
+}
+/** Announce number n with the selected voice. nick: also say the nickname. */
+function announce(n, nick) {
+  stopSpeech();
+  if (!state.voice) return;
+  const my = seq;
+  const hasNick = nick && NICKNAMES[n];
+  if (state.voiceId === 'computer') { speakCall(n, hasNick, true); return; }
+  const base = 'audio/' + state.voiceId + '/';
+  const nn = pad2(n);
+  const playNick = () => {
+    nickTimer = setTimeout(() => {
+      nickTimer = null;
+      if (my !== seq) return;
+      playClip(base + 'nick-' + nn + '.ogg', my, () => {}, () => speakText(NICKNAMES[n], true));
+    }, NICK_GAP_MS);
+  };
+  playClip(base + 'call-' + nn + '.ogg', my,
+    () => { if (hasNick) playNick(); },
+    () => speakCall(n, hasNick, true));
+}
+function speak(n) { announce(n, state.nicknames); }
 
 function afterCallAdded(n) {
   if (!state.startedAt) state.startedAt = Date.now();
@@ -324,7 +388,7 @@ function toggle(n) {
   if (!Number.isInteger(n) || n < 1 || n > TOTAL) return;
   const r = toggleIn(state.called, n);
   state.called = r.called;
-  if (r.added) afterCallAdded(n);
+  if (r.added) afterCallAdded(n); else stopSpeech();
   if (!state.called.length) state.startedAt = null;
   if (state.called.length >= TOTAL) state.auto = false;
   commit();
@@ -333,6 +397,7 @@ function toggle(n) {
 function undo() {
   if (!state.called.length) return;
   state.called = undoIn(state.called);
+  stopSpeech();
   if (!state.called.length) state.startedAt = null;
   commit();
 }
@@ -341,7 +406,7 @@ let toastTimer = null;
 function newGame() {
   resetSnapshot = { called: state.called.slice(), game: state.game, startedAt: state.startedAt, pattern: state.pattern };
   state.called = []; state.game += 1; state.startedAt = null; state.auto = false;
-  try { if (speechOK) speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  stopSpeech();
   commit();
   showToast('Game reset — ');
 }
@@ -365,9 +430,8 @@ function toggleAuto() {
   commit();
 }
 function toggleVoice() {
-  if (!speechOK) return;
   state.voice = !state.voice;
-  if (!state.voice) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+  if (!state.voice) stopSpeech();
   commit();
 }
 function toggleFullscreen() {
@@ -571,7 +635,11 @@ function init() {
   AUTO_OPTIONS.forEach(s => {
     const o = document.createElement('option'); o.value = String(s); o.textContent = s + 's'; el.autoSecs.appendChild(o);
   });
-  if (!speechOK) { el.btnVoice.hidden = true; state.voice = false; }
+  VOICES.forEach(v => {
+    if (v.id === 'computer' && !speechOK) return;
+    const o = document.createElement('option'); o.value = v.id; o.textContent = v.label; el.voiceSel.appendChild(o);
+  });
+  if (!speechOK && state.voiceId === 'computer') state.voiceId = 'linda';
   if (window.bingoApp && typeof window.bingoApp.quit === 'function') {
     el.btnQuit.hidden = false; el.btnQuit.addEventListener('click', () => window.bingoApp.quit());
   }
@@ -586,6 +654,14 @@ function init() {
   el.btnNew.addEventListener('click', newGame);
   el.btnAuto.addEventListener('click', toggleAuto);
   el.btnVoice.addEventListener('click', toggleVoice);
+  el.voiceSel.addEventListener('change', () => {
+    state.voiceId = el.voiceSel.value;
+    el.voiceSel.blur();
+    commit();
+    if (state.voice) {   // short preview: call 7, then its nickname
+      announce(7, true);
+    }
+  });
   el.btnNick.addEventListener('click', () => { state.nicknames = !state.nicknames; commit(); });
   el.btnFull.addEventListener('click', toggleFullscreen);
   el.btnHelp.addEventListener('click', () => toggleHelp(true));
@@ -679,7 +755,8 @@ function onKey(e) {
 }
 
 window.__bingo = {
-  state, callNext, toggle, undo, newGame, letterFor, restoreReset, drawRandom, randomInt,
+  state, getVoice: () => state.voiceId, setVoice: id => { state.voiceId = id; commit(); }, lastPlayed, stopSpeech, getPlayer: () => player,
+  callNext, toggle, undo, newGame, letterFor, restoreReset, drawRandom, randomInt,
   getPatterns: allPatternList, getPattern, saveCustomPattern, deleteCustomPattern, selectPattern, importPatterns, validatePattern
 };
 
