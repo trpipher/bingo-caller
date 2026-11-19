@@ -2,7 +2,7 @@
 """Generate the bundled caller voice clips with Piper TTS.
 
 For each voice this writes two clips per number into src/renderer/audio/<voice>/:
-  call-NN.ogg  -> "B. 7."
+  call-NN.ogg  -> "B, 7."
   nick-NN.ogg  -> "Lucky seven."
 Nicknames are read from NICKNAMES in src/renderer/app.js, so the spoken and
 displayed text stay in sync. Re-run this after editing a nickname.
@@ -19,7 +19,7 @@ import sys
 import tempfile
 import wave
 
-from piper import PiperVoice
+from piper import PiperVoice, SynthesisConfig
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP_JS = os.path.join(ROOT, "src", "renderer", "app.js")
@@ -31,6 +31,10 @@ VOICES = {
     "cori": ("en_GB-cori-high", "LibriVox recordings, public domain"),
     "norman": ("en_US-norman-medium", "LibriVox recordings, public domain"),
 }
+
+# Lower noise keeps short phrases crisp; at the defaults some voices (Norman
+# especially) babble or stutter on two-word utterances.
+SYN = SynthesisConfig(noise_scale=0.4, noise_w_scale=0.4)
 
 # Spoken text where the displayed nickname would be misread by TTS.
 SPOKEN_OVERRIDES = {49: "P. C."}
@@ -54,7 +58,7 @@ def synth(voice, text, out_path):
         wav_path = tmp.name
     try:
         with wave.open(wav_path, "wb") as wf:
-            voice.synthesize_wav(text, wf)
+            voice.synthesize_wav(text, wf, syn_config=SYN)
         # Trim silence at both ends, even out loudness, encode small mono Opus.
         trim = "silenceremove=start_periods=1:start_threshold=-45dB"
         subprocess.run(
@@ -82,7 +86,7 @@ def main():
         out_dir = os.path.join(OUT, vid)
         os.makedirs(out_dir, exist_ok=True)
         for n in range(1, 76):
-            synth(voice, f"{letter_for(n)}. {n}.", os.path.join(out_dir, f"call-{n:02d}.ogg"))
+            synth(voice, f"{letter_for(n)}, {n}.", os.path.join(out_dir, f"call-{n:02d}.ogg"))
             nick = SPOKEN_OVERRIDES.get(n, nicknames.get(n))
             if nick:
                 synth(voice, nick.rstrip("?!.") + ".", os.path.join(out_dir, f"nick-{n:02d}.ogg"))
