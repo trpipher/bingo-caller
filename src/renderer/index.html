@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo Caller</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
 <div class="app">
   <header class="topbar">
     <div class="brand"><span class="brand-dot"></span>BINGO</div>
+    <a class="demo-badge" id="demoBadge" hidden href="https://github.com/trpipher/bingo-caller/releases/latest" target="_blank" rel="noopener">Web demo &middot; Get the Windows app</a>
     <div class="topstats">
       <div class="stat"><span class="stat-label">Game</span><span class="stat-value" id="gameNum">1</span></div>
       <div class="stat"><span class="stat-label">Elapsed</span><span class="stat-value" id="elapsed">00:00</span></div>
@@ -68,6 +69,8 @@
     <label class="sr-only" for="autoSecs">Auto-call interval</label>
     <select id="autoSecs" class="btn-select"></select>
     <button id="btnVoice" class="btn toggle" type="button" aria-pressed="false">Voice: <b id="voiceState">Off</b></button>
+    <label class="sr-only" for="voiceSel">Caller voice</label>
+    <select id="voiceSel" class="btn-select"></select>
     <button id="btnNick" class="btn toggle" type="button" aria-pressed="false">Nicknames: <b id="nickState">On</b></button>
     <span class="sep"></span>
     <button id="btnFull" class="btn" type="button">Fullscreen</button>
@@ -94,6 +97,7 @@
       <dt><kbd>?</kbd> <kbd>H</kbd></dt><dd>Show / hide this help</dd>
       <dt><kbd>Esc</kbd></dt><dd>Close dialog, or exit fullscreen</dd>
     </dl>
+    <p class="help-note">Voices: Linda, Cori and Norman are recorded with Piper (MIT) from public-domain datasets (LJ Speech, LibriVox) and work offline. Spoken nicknames follow the Nicknames toggle.</p>
     <p class="help-note">Click any number on the board to call or un-call it. Shortcuts are paused while the pattern editor is open.</p>
     <button type="button" class="btn primary" id="helpClose">Close</button>
   </div>

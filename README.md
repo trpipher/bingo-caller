@@ -34,6 +34,19 @@ Build installers locally with `npm run dist:win` (Windows) or `npm run dist`. Ou
 
 (Alt+F4 also quits.) All shortcuts except Esc are paused while the pattern editor is open, so you can type a name freely.
 
+## Caller voices
+
+The announcer uses recorded voices, chosen from the drop-down next to the **Voice** button (V toggles voice on/off):
+
+- **Linda (US)** (default): Piper `en_US-ljspeech-high`, trained on the LJ Speech dataset (public domain).
+- **Cori (British)**: Piper `en_GB-cori-high`, trained on LibriVox recordings (public domain).
+- **Norman (US)**: Piper `en_US-norman-medium`, trained on LibriVox recordings (public domain).
+- **Computer voice**: the system speech synthesiser (only offered if the platform has one); it is also the fallback if a clip cannot be played.
+
+Each call plays e.g. "B. 7." and, if **Nicknames** is on, then the traditional nickname ("Lucky seven."). Spoken nicknames follow the Nicknames toggle. Changing the voice plays a short preview. The clips (`src/renderer/audio/<voice>/call-NN.ogg`, `nick-NN.ogg`) were pre-generated with [Piper](https://github.com/rhasspy/piper) (MIT) from public-domain datasets, ship inside the app and work fully offline.
+
+**Regenerate or add a voice:** `pip install piper-tts`, install `ffmpeg`, download the voice models (`.onnx` + `.onnx.json`) from <https://huggingface.co/rhasspy/piper-voices>, then run `python tools/generate_voices.py <models_dir>`. To add a voice, add it to `VOICES` in `tools/generate_voices.py` and to `VOICES` in `src/renderer/app.js`. After editing a nickname in `app.js`, re-run the script so the spoken clip matches.
+
 ## Winning patterns
 
 The **Playing for** panel shows the current pattern and lets you pick another. Built-in patterns: Any Line, Four Corners, X, Postage Stamp, Picture Frame, Blackout / Coverall, Letter T, Letter L, Diamond, Plus / Cross, Kite, Letter H, Letter E and Small Box.
@@ -52,3 +65,9 @@ diamond: { name: 'Diamond', cells: mask(['00100', '01010', '10001', '01010', '00
 ```
 
 Rows are top to bottom, columns B I N G O; index 12 (the centre) is the free space.
+
+## Web demo (GitHub Pages)
+
+The UI runs entirely in the browser, so `.github/workflows/pages.yml` publishes `src/renderer` to GitHub Pages on every push to `main` (or run it manually from the Actions tab). The hosted page shows a "Web demo · Get the Windows app" badge linking to the latest release; the badge is hidden in the desktop app and when opening the file locally.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Game state and custom patterns are saved in each visitor's own browser.
